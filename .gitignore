@@ -1,0 +1,25 @@
+# Environment secrets (never commit passwords or keys)
+.env
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+
+# Uploaded scan images (keep folder, ignore user uploads)
+backend/uploads/scans/*
+!backend/uploads/scans/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
