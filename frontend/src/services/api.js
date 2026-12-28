@@ -8,6 +8,9 @@ export function resolveApiBase() {
   if (host.includes('-5173.app.github.dev')) {
     return `https://${host.replace('-5173.app.github.dev', '-8000.app.github.dev')}`
   }
+  if (host.endsWith('github.io')) {
+    return ''
+  }
   return `http://${host}:8000`
 }
 

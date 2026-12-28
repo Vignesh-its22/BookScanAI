@@ -17,6 +17,12 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    const targetUrl = apiUrl.trim() || resolveApiBase()
+    if (!targetUrl) {
+      setShowApiConfig(true)
+      setError('GitHub Pages hosts only the frontend. Enter your deployed HTTPS FastAPI Backend URL below (e.g. https://bookscan-ai-api.onrender.com) before signing in.')
+      return
+    }
     setBusy(true)
     try {
       if (apiUrl.trim()) {
