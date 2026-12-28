@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, Lock, User as UserIcon, ArrowRight, ShieldCheck } from 'lucide-react'
+import { BookOpen, Lock, User as UserIcon, ArrowRight, ShieldCheck, Server } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { resolveApiBase, setApiBase } from '../services/api'
 
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [apiUrl, setApiUrl] = useState(() => resolveApiBase())
+  const [showApiConfig, setShowApiConfig] = useState(() => window.location.hostname.endsWith('github.io'))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -16,10 +19,16 @@ export default function LoginPage() {
     setError('')
     setBusy(true)
     try {
+      if (apiUrl.trim()) {
+        setApiBase(apiUrl.trim())
+      }
       await login(username, password)
       navigate('/')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Sign in failed. Verify backend and MySQL are running.')
+      setError(
+        err.response?.data?.detail ||
+          `Cannot reach backend API at ${resolveApiBase()}. Verify the FastAPI server is running or update the Backend API URL below.`
+      )
     } finally {
       setBusy(false)
     }
@@ -86,6 +95,32 @@ export default function LoginPage() {
           <button className="btn btn-primary btn-full" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign In'} <ArrowRight size={16} />
           </button>
+
+          <div style={{ marginTop: 12, textAlign: 'right' }}>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setShowApiConfig((v) => !v)}
+              style={{ fontSize: 12 }}
+            >
+              {showApiConfig ? 'Hide Backend Server Settings' : 'Configure Backend API URL'}
+            </button>
+          </div>
+
+          {showApiConfig && (
+            <label className="form-field" style={{ marginTop: 10 }}>
+              <span>Backend API URL (FastAPI + MySQL)</span>
+              <div className="input-icon">
+                <Server size={15} />
+                <input
+                  type="url"
+                  value={apiUrl}
+                  onChange={(e) => setApiUrl(e.target.value)}
+                  placeholder="https://your-backend.onrender.com"
+                />
+              </div>
+            </label>
+          )}
 
           <div className="login-hint">
             <b>Default Accounts (First Run):</b>
