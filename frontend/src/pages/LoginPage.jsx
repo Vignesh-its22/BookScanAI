@@ -17,23 +17,15 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    const targetUrl = apiUrl.trim() || resolveApiBase()
-    if (!targetUrl) {
-      setShowApiConfig(true)
-      setError('GitHub Pages hosts only the frontend. Enter your deployed HTTPS FastAPI Backend URL below (e.g. https://bookscan-ai-api.onrender.com) before signing in.')
-      return
-    }
     setBusy(true)
     try {
-      if (apiUrl.trim()) {
-        setApiBase(apiUrl.trim())
-      }
+      setApiBase(apiUrl.trim())
       await login(username, password)
       navigate('/')
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-          `Cannot reach backend API at ${resolveApiBase()}. Verify the FastAPI server is running or update the Backend API URL below.`
+          `Cannot reach backend API at ${resolveApiBase() || 'Browser Mode'}. Verify the server or clear the Backend API URL to use Browser Mode.`
       )
     } finally {
       setBusy(false)
@@ -115,14 +107,14 @@ export default function LoginPage() {
 
           {showApiConfig && (
             <label className="form-field" style={{ marginTop: 10 }}>
-              <span>Backend API URL (FastAPI + MySQL)</span>
+              <span>Backend API URL (Optional — leave blank for Browser Mode)</span>
               <div className="input-icon">
                 <Server size={15} />
                 <input
                   type="url"
                   value={apiUrl}
                   onChange={(e) => setApiUrl(e.target.value)}
-                  placeholder="https://your-backend.onrender.com"
+                  placeholder="Leave blank for Browser OCR, or enter https://..."
                 />
               </div>
             </label>

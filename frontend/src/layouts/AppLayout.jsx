@@ -5,6 +5,7 @@ import {
   QrCode, FileSpreadsheet, Users, LogOut, Menu, X
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { isStandaloneMode } from '../services/api'
 
 const PAGE_TITLES = {
   '/': { eyebrow: 'ANALYTICS OVERVIEW', title: 'Library Dashboard' },
@@ -110,7 +111,7 @@ export default function AppLayout() {
 
         <footer className="app-footer">
           <span>BookScan AI · Intelligent College Library Management System</span>
-          <span>MySQL Persistent Storage · OCR-Assisted Cataloguing</span>
+          <span>{isStandaloneMode() ? 'Browser Standalone Mode (Tesseract.js OCR)' : 'MySQL Persistent Storage · OCR-Assisted Cataloguing'}</span>
         </footer>
       </div>
     </div>

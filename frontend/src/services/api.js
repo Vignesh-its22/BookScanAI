@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { generateQrDataUrl, handleStandaloneRequest } from './standaloneApi'
 
 export function resolveApiBase() {
   const saved = localStorage.getItem('bookscan_api_url')
@@ -14,10 +15,29 @@ export function resolveApiBase() {
   return `http://${host}:8000`
 }
 
+export function isStandaloneMode() {
+  return resolveApiBase() === ''
+}
+
 export let API_BASE = resolveApiBase()
+
+const defaultAdapter = axios.getAdapter(axios.defaults.adapter)
 
 const api = axios.create({
   baseURL: API_BASE,
+  adapter: async (config) => {
+    if (isStandaloneMode()) {
+      const result = await handleStandaloneRequest(config)
+      return {
+        data: result.data,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
+    }
+    return defaultAdapter(config)
+  },
 })
 
 export function setApiBase(url) {
@@ -55,13 +75,21 @@ api.interceptors.response.use(
 
 export function getImageUrl(relPath) {
   if (!relPath) return ''
-  if (relPath.startsWith('http')) return relPath
+  if (relPath.startsWith('http') || relPath.startsWith('data:')) return relPath
   const cleaned = relPath.replace(/^\/+/, '').replace(/^uploads\//, '')
   return `${resolveApiBase()}/uploads/${cleaned}`
 }
 
 export function getCopyQrUrl(copyId) {
   return `${resolveApiBase()}/api/copies/${copyId}/qr`
+}
+
+export async function resolveCopyQrSrc(copy) {
+  if (!copy) return ''
+  if (isStandaloneMode()) {
+    return generateQrDataUrl(copy.qr_payload || copy.accession_number)
+  }
+  return getCopyQrUrl(copy.id)
 }
 
 export default api

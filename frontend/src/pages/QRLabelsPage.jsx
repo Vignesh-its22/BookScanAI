@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { QrCode, Search, Printer } from 'lucide-react'
-import api, { getCopyQrUrl } from '../services/api'
+import api, { resolveCopyQrSrc } from '../services/api'
 import QRModal from '../components/QRModal'
+
+function CopyQrThumb({ copy }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    resolveCopyQrSrc(copy).then(setSrc).catch(() => {})
+  }, [copy])
+  return src ? <img src={src} alt={copy.accession_number} /> : <div style={{ width: 84, height: 84 }} />
+}
 
 export default function QRLabelsPage() {
   const navigate = useNavigate()
@@ -71,7 +79,7 @@ export default function QRLabelsPage() {
         <div className="qr-grid">
           {copies.map((c) => (
             <div className="qr-tile" key={c.id}>
-              <img src={getCopyQrUrl(c.id)} alt={c.accession_number} />
+              <CopyQrThumb copy={c} />
               <div className="qr-tile-info">
                 <b className="code-badge">{c.accession_number}</b>
                 <div className="qr-tile-title">{c.book_title}</div>

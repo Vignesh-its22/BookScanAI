@@ -1,7 +1,15 @@
+import { useEffect, useState } from 'react'
 import { Printer, X } from 'lucide-react'
-import { getCopyQrUrl } from '../services/api'
+import { resolveCopyQrSrc } from '../services/api'
 
 export default function QRModal({ open, copy, book, onClose }) {
+  const [qrSrc, setQrSrc] = useState('')
+
+  useEffect(() => {
+    if (!open || !copy) return
+    resolveCopyQrSrc(copy).then(setQrSrc).catch(() => setQrSrc(''))
+  }, [open, copy])
+
   if (!open || !copy) return null
 
   function handlePrint() {
@@ -19,11 +27,13 @@ export default function QRModal({ open, copy, book, onClose }) {
         </div>
         <div className="qr-label-card">
           <div className="qr-label-header">BOOKSCAN AI · COLLEGE LIBRARY</div>
-          <img
-            src={getCopyQrUrl(copy.id)}
-            alt={`QR for ${copy.accession_number}`}
-            className="qr-img"
-          />
+          {qrSrc && (
+            <img
+              src={qrSrc}
+              alt={`QR for ${copy.accession_number}`}
+              className="qr-img"
+            />
+          )}
           <div className="qr-meta">
             <strong>{book?.title || copy.book_title}</strong>
             <span>Book ID: <b>{book?.book_code || copy.book_code}</b></span>
