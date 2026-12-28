@@ -1,0 +1,21 @@
+{
+  "name": "BookScan AI",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "forwardPorts": [5173, 8000],
+  "portsAttributes": {
+    "5173": {
+      "label": "BookScan AI Web App",
+      "onAutoForward": "openBrowser"
+    },
+    "8000": {
+      "label": "BookScan AI API",
+      "visibility": "public"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh"
+}

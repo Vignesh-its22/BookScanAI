@@ -1,7 +1,16 @@
 import axios from 'axios'
 
-export const API_BASE =
-  import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8000`
+function resolveApiBase() {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL
+  const host = window.location.hostname
+  // Support GitHub Codespaces forwarded ports automatically
+  if (host.includes('-5173.app.github.dev')) {
+    return `https://${host.replace('-5173.app.github.dev', '-8000.app.github.dev')}`
+  }
+  return `http://${host}:8000`
+}
+
+export const API_BASE = resolveApiBase()
 
 const api = axios.create({
   baseURL: API_BASE,

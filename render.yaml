@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: bookscan-ai-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LOCAL_TIMEZONE
+        value: Asia/Kolkata
+      - key: UPLOAD_DIR
+        value: uploads
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: bookscan-ai-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
